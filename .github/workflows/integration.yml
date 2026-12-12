@@ -22,7 +22,7 @@ jobs:
           set -eo pipefail
           docker compose up -d --wait --wait-timeout 120
           docker compose ps
-          go test -count=1 ./...
+          MONGO_URI=mongodb://127.0.0.1:27088 go test -count=1 ./...
           go build -o /tmp/api ./cmd/api
           /tmp/api &
           pid=$!
