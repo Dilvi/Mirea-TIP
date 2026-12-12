@@ -1,14 +1,12 @@
-# Практическое занятие №9. Регистрация и проверка пароля с bcrypt
+# 9. Регистрация и проверка пароля с bcrypt
 
-Зарегистрировать пользователя, сохранить хеш и проверить повторный вход без передачи хеша клиенту.
-
-Миграция `internal/repo/schema.sql` применяется автоматически. BCRYPT_COST принимает значения 10–14. Для регистрации нужны email и пароль от 8 символов до 72 байт. Повторный email даёт 409, неверный пароль при входе — 401. JWT не выдаётся.
+При регистрации сервер записывает в PostgreSQL хеш bcrypt. Стоимость вычисления задаёт `BCRYPT_COST` (от 10 до 14). Пароль должен содержать не менее 8 символов и занимать не более 72 байт. При запуске сервер применяет [миграцию](internal/repo/schema.sql).
 
 ## Запуск
 
-Go 1.26, PowerShell, Docker с Compose v2 или новее. Выполните в каталоге модуля.
+Go 1.26, PowerShell и Docker Compose v2.
 
-При повторном запуске используйте прежний PGPASSWORD для существующего тома. Случайный пароль задаётся только при первом создании базы.
+Если том PostgreSQL уже создан, задайте прежний `PGPASSWORD`. Случайный пароль подходит только для новой базы.
 
 ```powershell
 if (!$env:PGPASSWORD) { $env:PGPASSWORD = [guid]::NewGuid().ToString('N') }
@@ -19,9 +17,9 @@ $env:APP_ADDR = '127.0.0.1:8080'
 go run ./cmd/api
 ```
 
-## Проверка
+## Запросы
 
-В другом окне PowerShell из каталога модуля.
+Повторная регистрация с тем же email вернёт HTTP 409, вход с неправильным паролем — 401. При успешном входе сервер возвращает данные пользователя без хеша.
 
 ```powershell
 $p = [guid]::NewGuid().ToString('N')
@@ -30,17 +28,14 @@ Invoke-RestMethod http://127.0.0.1:8080/auth/register -Method Post -ContentType 
 Invoke-RestMethod http://127.0.0.1:8080/auth/login -Method Post -ContentType application/json -Body $body
 ```
 
-## Тесты и сборка
+## Тесты
 
 ```powershell
-go mod tidy
-go fmt ./...
-go vet ./...
-go build ./...
 go test -count=1 ./...
-go test -race -count=1 ./...
 ```
 
-Для -race на Windows требуется совместимый компилятор C. Остановка сервера — Ctrl+C. Для остановки инфраструктуры в окне запуска выполните `docker compose down`.
+Остановите сервер сочетанием Ctrl+C и выполните `docker compose down`.
 
-[Отчёт](../../reports/word/pz09.docx) · [Снимки экрана](screenshots/)
+[Отчёт](../../reports/word/pz09.docx)
+
+[Снимки экрана](screenshots/)

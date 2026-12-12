@@ -1,12 +1,12 @@
-# Практическое занятие №8. CRUD и поиск заметок в MongoDB
+# 8. CRUD и поиск заметок в MongoDB
 
-Реализовать сервис заметок на основе документов BSON с индексами, поиском и частичным обновлением.
-
-Compose читает .env, Go получает настройки из окружения процесса. При отказе подключения проверьте `docker compose ps`, порт и MONGO_URI. По умолчанию используется база pz8. При 409 измените title, при 400 проверьте ObjectID из 24 шестнадцатеричных цифр. Ответы по порядку — 201 с id, 200 со списком, 200 с документом, 200 с новым content, 200 со статистикой и 204 при удалении. Для следующей страницы передайте `?after=<id>` без skip. При заданном MONGO_URI тест TestMongoPages сравнивает страницы after и skip во временной базе со случайным именем. Индекс и документы можно вывести через `go run ./cmd/inspect` в окне с MONGO_URI и MONGO_DB.
+Заметки хранятся в MongoDB в базе `pz8`. Для поиска по названию используется параметр `q`. Следующую страницу можно получить по смещению `skip` или через `?after=<id>` без `skip`.
 
 ## Запуск
 
-Go 1.26, PowerShell, Docker с Compose v2 или новее. Выполните в каталоге модуля.
+Go 1.26, PowerShell и Docker Compose v2.
+
+Docker Compose читает `.env`. Для Go настройки задаются в текущем сеансе PowerShell.
 
 ```powershell
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
@@ -17,9 +17,9 @@ $env:APP_ADDR = '127.0.0.1:8080'
 go run ./cmd/api
 ```
 
-## Проверка
+## Запросы
 
-В другом окне PowerShell из каталога модуля.
+В ответ на POST сервер возвращает HTTP 201 и `id`. Повтор названия даёт 409, неверный формат ObjectID — 400. После изменения текста запрос `/stats` покажет число заметок и среднюю длину содержимого.
 
 ```powershell
 $n = Invoke-RestMethod 'http://127.0.0.1:8080/api/v1/notes' -Method Post -ContentType application/json -Body '{"title":"Plan","content":"Test"}'
@@ -31,19 +31,16 @@ docker compose exec -T mongo mongosh pz8 --quiet --eval "db.notes.find().toArray
 curl.exe -i "http://127.0.0.1:8080/api/v1/notes/$($n.id)" -X DELETE
 ```
 
-Для команд Docker Compose используйте окно с теми же переменными окружения.
+При заданном `MONGO_URI` тест `TestMongoPages` сравнивает два способа пагинации во временной базе. Посмотреть индексы и документы можно командой `go run ./cmd/inspect` в окне с `MONGO_URI` и `MONGO_DB`.
 
-## Тесты и сборка
+## Тесты
 
 ```powershell
-go mod tidy
-go fmt ./...
-go vet ./...
-go build ./...
 go test -count=1 ./...
-go test -race -count=1 ./...
 ```
 
-Для -race на Windows требуется совместимый компилятор C. Остановка сервера — Ctrl+C. Для остановки инфраструктуры в окне запуска выполните `docker compose down`.
+Остановите сервер сочетанием Ctrl+C и выполните `docker compose down`.
 
-[Отчёт](../../reports/word/pz08.docx) · [Снимки экрана](screenshots/)
+[Отчёт](../../reports/word/pz08.docx)
+
+[Снимки экрана](screenshots/)

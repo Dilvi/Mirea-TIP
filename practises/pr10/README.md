@@ -1,12 +1,10 @@
-# Практическое занятие №10. JWT, ротация токенов и контроль доступа
+# 10. JWT, ротация токенов и контроль доступа
 
-Разделить проверку подлинности токена и проверку прав на конкретный ресурс.
-
-Учебные профили — admin@example.com (1) и user@example.com (2). Для проверки роли admin используйте admin@example.com и $env:ADMIN_PASSWORD. Передавайте токен как Bearer. Доступ действует 15 минут, обновление — 7 дней. Повторный POST с тем же refresh вернёт 401. После перезапуска карта отзыва очищается. Лимит входа — пять обращений за пять минут с одного IP.
+У пользователя `user@example.com` идентификатор 2, у администратора `admin@example.com` — 1. Токен доступа действует 15 минут. Обновить его можно в течение 7 дней с помощью одноразового refresh-токена. Список отозванных токенов хранится в памяти до перезапуска сервера.
 
 ## Запуск
 
-Go 1.26, PowerShell. Выполните в каталоге модуля.
+Go 1.26 и PowerShell.
 
 ```powershell
 $env:JWT_SECRET = [guid]::NewGuid().ToString('N')
@@ -17,9 +15,9 @@ go build -o auth.exe ./cmd/api
 $server = Start-Process .\auth.exe -PassThru -WindowStyle Hidden
 ```
 
-## Проверка
+## Вход и обновление токена
 
-В этом же окне PowerShell после запуска.
+В том же окне войдите как обычный пользователь. Запрос к `/admin/stats` вернёт 403. Для проверки доступа администратора используйте `admin@example.com` и `$env:ADMIN_PASSWORD`. Лимит входа — пять попыток за пять минут с одного IP.
 
 ```powershell
 $api = 'http://127.0.0.1:8080/api/v1'
@@ -33,17 +31,14 @@ $r = @{refresh=$pair.refresh} | ConvertTo-Json
 $new = Invoke-RestMethod "$api/refresh" -Method Post -ContentType application/json -Body $r
 ```
 
-## Тесты и сборка
+При повторном запросе с тем же `$r` сервер вернёт 401. Для остановки выполните `Stop-Process -Id $server.Id`.
+
+## Тесты
 
 ```powershell
-go mod tidy
-go fmt ./...
-go vet ./...
-go build ./...
 go test -count=1 ./...
-go test -race -count=1 ./...
 ```
 
-Для -race на Windows требуется совместимый компилятор C. Завершите сервер командой `Stop-Process -Id $server.Id`.
+[Отчёт](../../reports/word/pz10.docx)
 
-[Отчёт](../../reports/word/pz10.docx) · [Снимки экрана](screenshots/)
+[Снимки экрана](screenshots/)

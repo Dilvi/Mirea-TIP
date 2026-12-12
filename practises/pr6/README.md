@@ -1,14 +1,12 @@
-# Практическое занятие №6. Связи моделей в GORM
+# 6. Связи моделей в GORM
 
-Связать автора, заметки и теги в PostgreSQL и прочитать их в одном ответе API.
-
-AutoMigrate создаёт users, notes, tags и note_tags. Пример рассчитан на пустую базу. При повторном запуске используйте новый адрес и подставьте возвращённый userId.
+При запуске `AutoMigrate` создаёт таблицы `users`, `notes`, `tags` и `note_tags`. У заметки один автор и несколько тегов.
 
 ## Запуск
 
-Go 1.26, PowerShell, Docker с Compose v2 или новее. Выполните в каталоге модуля.
+Go 1.26, PowerShell и Docker Compose v2.
 
-При повторном запуске используйте прежний PGPASSWORD для существующего тома. Случайный пароль задаётся только при первом создании базы.
+Если том PostgreSQL уже создан, задайте прежний `PGPASSWORD`. Случайный пароль подходит только для новой базы.
 
 ```powershell
 if (!$env:PGPASSWORD) { $env:PGPASSWORD = [guid]::NewGuid().ToString('N') }
@@ -18,9 +16,9 @@ $env:APP_ADDR = '127.0.0.1:8080'
 go run ./cmd/server
 ```
 
-## Проверка
+## Запросы
 
-В другом окне PowerShell из каталога модуля. Для примеров с ID 1 нужна пустая база или первый запуск сервера.
+В примере база пустая. При повторном запуске укажите другой email, подставьте ID нового автора в `userId` и ID созданной заметки в URL. Команду `docker compose exec` выполните в окне с заданным `PGPASSWORD`.
 
 ```powershell
 Invoke-RestMethod 'http://127.0.0.1:8080/users' -Method Post -ContentType application/json -Body '{"name":"Alina","email":"alina@example.org"}'
@@ -29,19 +27,14 @@ curl.exe -i "http://127.0.0.1:8080/notes/1"
 docker compose exec -T db psql -U lab -d p6 -c "\d note_tags"
 ```
 
-Для команд Docker Compose используйте окно с теми же переменными окружения.
-
-## Тесты и сборка
+## Тесты
 
 ```powershell
-go mod tidy
-go fmt ./...
-go vet ./...
-go build ./...
 go test -count=1 ./...
-go test -race -count=1 ./...
 ```
 
-Для -race на Windows требуется совместимый компилятор C. Остановка сервера — Ctrl+C. Для остановки инфраструктуры в окне запуска выполните `docker compose down`.
+Остановите сервер сочетанием Ctrl+C и выполните `docker compose down`.
 
-[Отчёт](../../reports/word/pz06.docx) · [Снимки экрана](screenshots/)
+[Отчёт](../../reports/word/pz06.docx)
+
+[Снимки экрана](screenshots/)

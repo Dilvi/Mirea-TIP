@@ -1,21 +1,19 @@
-# Практическое занятие №11. Проектирование REST API для заметок
+# 11. Проектирование REST API для заметок
 
-Определить REST-контракт и разделить HTTP, правила обработки заметок и хранение данных.
-
-[Контракт OpenAPI 3.0](api/openapi.yaml) описывает пять операций. Порядок выдачи — по id. Слой service проверяет название и параметры страниц, репозиторий хранит данные в памяти.
+[Спецификация OpenAPI 3.0](api/openapi.yaml) описывает пять операций с заметками. Сервис проверяет названия и параметры пагинации. Репозиторий хранит заметки в памяти и выдаёт их по идентификатору.
 
 ## Запуск
 
-Go 1.26, PowerShell. Выполните в каталоге модуля.
+Go 1.26 и PowerShell.
 
 ```powershell
 $env:APP_ADDR = '127.0.0.1:8080'
 go run ./cmd/api
 ```
 
-## Проверка
+## Запросы
 
-В другом окне PowerShell из каталога модуля. Для примеров с ID 1 нужна пустая база или первый запуск сервера.
+Создайте заметку, найдите её по части названия и измените текст. Для следующих запросов вместо `1` подставьте ID из ответа на POST.
 
 ```powershell
 Invoke-RestMethod 'http://127.0.0.1:8080/api/v1/notes' -Method Post -ContentType application/json -Body '{"title":"Plan","content":"Test"}'
@@ -25,17 +23,12 @@ Invoke-RestMethod 'http://127.0.0.1:8080/api/v1/notes/1' -Method Patch -ContentT
 curl.exe -i "http://127.0.0.1:8080/api/v1/notes/1" -X DELETE
 ```
 
-## Тесты и сборка
+## Тесты
 
 ```powershell
-go mod tidy
-go fmt ./...
-go vet ./...
-go build ./...
 go test -count=1 ./...
-go test -race -count=1 ./...
 ```
 
-Для -race на Windows требуется совместимый компилятор C. Остановка сервера — Ctrl+C.
+[Отчёт](../../reports/word/pz11.docx)
 
-[Отчёт](../../reports/word/pz11.docx) · [Снимки экрана](screenshots/)
+[Снимки экрана](screenshots/)

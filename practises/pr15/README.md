@@ -1,12 +1,12 @@
-# Практическое занятие №15. Модульные тесты на Go с testing и testify
+# 15. Модульные тесты на Go с testing и testify
 
-Проверить функции и сервис независимо от внешних систем и измерить покрытие кода.
+В `mathx` проверяются арифметические операции, в `stringsx` — работа со строками UTF-8. В тестах `service` поиск по email выполняет `stubRepo` на основе `map`.
 
-Сервер, переменные окружения и БД не требуются. [HTML покрытия](coverage.html) открывается локально после скачивания. В [coverage.out](coverage.out) сохранены данные go test. Тесты определяют ожидаемые значения для целочисленного деления, обрезки UTF-8 и поиска по email.
+[Данные покрытия](coverage.out) и [HTML-отчёт](coverage.html) можно пересобрать командами ниже. Для просмотра скачайте HTML и откройте его в браузере.
 
-## Запуск
+## Тесты и покрытие
 
-Go 1.26, PowerShell. Выполните в каталоге модуля.
+Go 1.26 и PowerShell.
 
 ```powershell
 go test -count=1 -v ./...
@@ -17,17 +17,6 @@ Start-Process coverage.html
 go test "-bench=." -benchmem ./internal/mathx
 ```
 
-## Тесты и сборка
+[Отчёт](../../reports/word/pz15.docx)
 
-```powershell
-go mod tidy
-go fmt ./...
-go vet ./...
-go build ./...
-go test -count=1 ./...
-go test -race -count=1 ./...
-```
-
-Для -race на Windows требуется совместимый компилятор C. Команды завершаются самостоятельно.
-
-[Отчёт](../../reports/word/pz15.docx) · [Снимки экрана](screenshots/)
+[Снимки экрана](screenshots/)
